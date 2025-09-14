@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guia Interativo de Prevenção ao HIV: PEP e PrEP</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Warm Neutrals -->
+    <!-- Application Structure Plan: The application is structured into thematic, navigable sections (Visão Geral, PrEP, PEP, Comparativo) to allow users to either follow a logical learning path or jump directly to their area of interest. This non-linear design, facilitated by a sticky navigation bar, prioritizes user autonomy and efficient information retrieval. Key concepts are first introduced, then detailed in dedicated sections, and finally reinforced with a direct comparison and a data visualization. This layered approach is chosen to build understanding systematically while accommodating different user needs, from quick lookups to in-depth learning, making complex medical information more accessible and digestible. -->
+    <!-- Visualization & Content Choices: 
+    - Report Info: Effectiveness rates of PrEP and PEP. -> Goal: Inform/Compare. -> Viz/Presentation Method: Bar Chart. -> Interaction: Tooltips on bars show specific data points. -> Justification: A bar chart provides an immediate, powerful visual comparison of the high efficacy of these methods versus no intervention, making the benefit clear and memorable. -> Library/Method: Chart.js/Canvas.
+    - Report Info: Core differences between PrEP and PEP (timing, purpose, duration). -> Goal: Organize/Compare. -> Viz/Presentation Method: A two-column, side-by-side comparison table. -> Interaction: N/A, static display. -> Justification: This format offers the clearest, most direct way to contrast the key features of each prophylaxis, eliminating confusion between the two. -> Library/Method: HTML/Tailwind CSS.
+    - Report Info: Situations constituting risk of HIV exposure. -> Goal: Inform/Contextualize. -> Viz/Presentation Method: Interactive cards with icons. -> Interaction: Clickable tabs to filter risk categories. -> Justification: Categorizing risks into interactive elements makes the information less overwhelming and allows users to focus on scenarios relevant to them. -> Library/Method: HTML/Tailwind/JS.
+    - Report Info: Urgency of PEP initiation. -> Goal: Emphasize. -> Viz/Presentation Method: A stylized timeline diagram within the PEP section. -> Interaction: N/A, static visual. -> Justification: A visual timeline is more impactful than text alone in conveying the critical 72-hour window for starting PEP. -> Library/Method: HTML/Tailwind CSS. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #FDFBF8;
+            color: #3f3c3a;
+        }
+        .nav-link {
+            transition: color 0.3s, border-bottom-color 0.3s;
+            border-bottom: 2px solid transparent;
+        }
+        .nav-link.active, .nav-link:hover {
+            color: #2563eb;
+            border-bottom-color: #2563eb;
+        }
+        .card {
+            background-color: #FFFFFF;
+            border-radius: 0.75rem;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -2px rgb(0 0 0 / 0.1);
+        }
+        .chart-container {
+            position: relative; 
+            width: 100%; 
+            max-width: 700px; 
+            margin-left: auto; 
+            margin-right: auto; 
+            height: 40vh; 
+            max-height: 400px;
+        }
+        @media (min-width: 768px) { .chart-container { height: 350px; } }
+    </style>
+</head>
+<body class="antialiased">
+
+    <header class="bg-white/80 backdrop-blur-md shadow-sm sticky top-0 z-50">
+        <nav class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex-shrink-0">
+                    <h1 class="text-xl font-bold text-blue-600">Prevenção ao HIV</h1>
+                </div>
+                <div class="hidden md:block">
+                    <div class="ml-10 flex items-baseline space-x-4">
+                        <a href="#overview" class="nav-link px-3 py-2 text-sm font-medium">Visão Geral</a>
+                        <a href="#prep" class="nav-link px-3 py-2 text-sm font-medium">PrEP</a>
+                        <a href="#pep" class="nav-link px-3 py-2 text-sm font-medium">PEP</a>
+                        <a href="#comparison" class="nav-link px-3 py-2 text-sm font-medium">Comparativo</a>
+                        <a href="#risks" class="nav-link px-3 py-2 text-sm font-medium">Situações de Risco</a>
+                        <a href="#effectiveness" class="nav-link px-3 py-2 text-sm font-medium">Eficácia</a>
+                    </div>
+                </div>
+                <div class="md:hidden">
+                    <select id="mobile-nav" class="bg-gray-200 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5">
+                        <option value="#overview">Visão Geral</option>
+                        <option value="#prep">PrEP</option>
+                        <option value="#pep">PEP</option>
+                        <option value="#comparison">Comparativo</option>
+                        <option value="#risks">Riscos</option>
+                        <option value="#effectiveness">Eficácia</option>
+                    </select>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
+
+        <section id="overview" class="mb-16 scroll-mt-20">
+            <h2 class="text-3xl font-bold text-center mb-4 text-gray-800">Entendendo a Prevenção Combinada ao HIV</h2>
+            <p class="text-center max-w-3xl mx-auto text-lg text-gray-600 mb-8">
+                A prevenção combinada é a estratégia mais eficaz contra o HIV. Ela envolve o uso simultâneo de diferentes abordagens, incluindo testagem, uso de preservativos, e as profilaxias medicamentosas: PrEP e PEP. Este guia interativo foca em desmistificar e explicar essas duas ferramentas biomédicas essenciais.
+            </p>
+            <div class="grid md:grid-cols-3 gap-8 text-center">
+                <div class="card p-6">
+                    <div class="text-4xl mb-2">🧪</div>
+                    <h3 class="text-xl font-semibold mb-2 text-blue-600">Testagem Regular</h3>
+                    <p class="text-gray-600">Saber seu status sorológico é o primeiro passo para o cuidado e a prevenção.</p>
+                </div>
+                <div class="card p-6">
+                    <div class="text-4xl mb-2">🛡️</div>
+                    <h3 class="text-xl font-semibold mb-2 text-blue-600">Preservativos</h3>
+                    <p class="text-gray-600">Método de barreira eficaz contra HIV e outras Infecções Sexualmente Transmissíveis (ISTs).</p>
+                </div>
+                <div class="card p-6">
+                    <div class="text-4xl mb-2">💊</div>
+                    <h3 class="text-xl font-semibold mb-2 text-blue-600">Profilaxias (PrEP/PEP)</h3>
+                    <p class="text-gray-600">Uso de medicamentos antirretrovirais para prevenir a infecção pelo HIV antes ou após uma exposição.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="prep" class="mb-16 scroll-mt-20">
+            <div class="text-center mb-12">
+                <span class="text-blue-500 font-semibold">ANTES DA EXPOSIÇÃO</span>
+                <h2 class="text-4xl font-bold text-gray-800 mt-2">PrEP: Profilaxia Pré-Exposição</h2>
+                <p class="text-lg mt-4 max-w-3xl mx-auto text-gray-600">A PrEP consiste no uso diário de medicamentos antirretrovirais por pessoas não infectadas pelo HIV, mas que estão em alto risco de contrair o vírus. O objetivo é preparar o organismo para se defender caso haja contato com o HIV.</p>
+            </div>
+
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <div class="card p-6">
+                    <h3 class="font-bold text-lg mb-2 text-blue-700">Para Quem é Indicada?</h3>
+                    <ul class="list-disc list-inside space-y-2 text-gray-600">
+                        <li>Gays e outros homens que fazem sexo com homens (HSH)</li>
+                        <li>Pessoas trans</li>
+                        <li>Trabalhadores(as) do sexo</li>
+                        <li>Casais sorodiferentes (uma pessoa vive com HIV e a outra não)</li>
+                        <li>Pessoas que frequentemente deixam de usar preservativo</li>
+                         <li>Pessoas que fazem uso de drogas injetáveis</li>
+                    </ul>
+                </div>
+
+                <div class="card p-6">
+                    <h3 class="font-bold text-lg mb-2 text-blue-700">Como Funciona?</h3>
+                    <p class="text-gray-600">Ao tomar o medicamento diariamente, a medicação atinge níveis de proteção no sangue e nos tecidos. Se houver exposição ao HIV, o medicamento impede que o vírus se estabeleça e se multiplique no corpo.</p>
+                    <p class="mt-4 text-sm text-gray-500 font-semibold">É crucial o acompanhamento médico regular, com exames de sangue e testagem para HIV e outras ISTs a cada 3 meses.</p>
+                </div>
+                
+                <div class="card p-6 md:col-span-2 lg:col-span-1">
+                    <h3 class="font-bold text-lg mb-2 text-blue-700">Pontos Importantes</h3>
+                    <ul class="space-y-3">
+                        <li class="flex items-start"><span class="text-blue-500 mr-2">✔️</span> <span class="text-gray-700"><strong>Alta eficácia:</strong> Superior a 99% quando tomada corretamente.</span></li>
+                        <li class="flex items-start"><span class="text-blue-500 mr-2">✔️</span> <span class="text-gray-700"><strong>Adesão é chave:</strong> O uso diário é fundamental para garantir a proteção.</span></li>
+                        <li class="flex items-start"><span class="text-red-500 mr-2">❌</span> <span class="text-gray-700"><strong>Não protege contra outras ISTs:</strong> O uso de preservativo ainda é recomendado.</span></li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <section id="pep" class="mb-16 scroll-mt-20">
+            <div class="text-center mb-12">
+                <span class="text-orange-500 font-semibold">APÓS A EXPOSIÇÃO</span>
+                <h2 class="text-4xl font-bold text-gray-800 mt-2">PEP: Profilaxia Pós-Exposição</h2>
+                <p class="text-lg mt-4 max-w-3xl mx-auto text-gray-600">A PEP é uma medida de prevenção de urgência. Consiste no uso de medicamentos antirretrovirais por 28 dias para reduzir o risco de infecção após uma situação de possível exposição ao HIV.</p>
+            </div>
+            
+            <div class="card p-6 md:p-8 mb-8">
+                 <h3 class="font-bold text-xl mb-4 text-center text-orange-700">A Janela de Tempo é Crucial!</h3>
+                 <div class="relative w-full max-w-2xl mx-auto">
+                    <div class="w-full h-2 bg-gray-200 rounded-full"></div>
+                    <div class="absolute top-0 left-0 h-2 bg-gradient-to-r from-green-500 to-red-500 rounded-full w-full"></div>
+                    <div class="absolute -top-8" style="left: 2%;">
+                        <div class="text-center">
+                            <div class="w-4 h-4 bg-green-500 border-2 border-white rounded-full mx-auto"></div>
+                            <p class="text-xs font-bold mt-1">2h</p>
+                            <p class="text-xs">Ideal</p>
+                        </div>
+                    </div>
+                     <div class="absolute -top-8" style="left: 95%;">
+                        <div class="text-center">
+                            <div class="w-4 h-4 bg-red-500 border-2 border-white rounded-full mx-auto"></div>
+                            <p class="text-xs font-bold mt-1">72h</p>
+                            <p class="text-xs">Limite</p>
+                        </div>
+                    </div>
+                 </div>
+                 <p class="text-center text-sm text-gray-600 mt-8">A PEP deve ser iniciada o mais rápido possível, preferencialmente nas primeiras 2 horas após a exposição e no máximo em até 72 horas. Após esse período, sua eficácia é desconhecida.</p>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-8">
+                <div class="card p-6">
+                    <h3 class="font-bold text-lg mb-2 text-orange-700">Quando é Indicada?</h3>
+                    <p class="text-gray-600 mb-4">Qualquer situação em que haja risco de contato com o HIV, como:</p>
+                    <ul class="list-disc list-inside space-y-2 text-gray-600">
+                        <li>Violência sexual</li>
+                        <li>Relação sexual desprotegida (sem preservativo ou com rompimento)</li>
+                        <li>Acidente ocupacional (com instrumentos perfurocortantes ou contato direto com material biológico)</li>
+                         <li>Compartilhamento de agulhas e seringas</li>
+                    </ul>
+                </div>
+                <div class="card p-6">
+                    <h3 class="font-bold text-lg mb-2 text-orange-700">Como Obter?</h3>
+                    <p class="text-gray-600">A PEP é oferecida gratuitamente pelo SUS. Procure um serviço de saúde (UPA, hospitais, centros de testagem) que ofereça a profilaxia o mais rápido possível após a exposição. O tratamento dura 28 dias e deve ser seguido à risca, com acompanhamento médico.</p>
+                </div>
+            </div>
+        </section>
+        
+        <section id="comparison" class="mb-16 scroll-mt-20">
+            <h2 class="text-3xl font-bold text-center mb-8 text-gray-800">PrEP vs. PEP: Resumo Comparativo</h2>
+            <div class="grid md:grid-cols-2 gap-0 max-w-4xl mx-auto shadow-xl rounded-lg overflow-hidden border border-gray-200">
+                <div class="p-6 bg-blue-50">
+                    <h3 class="text-2xl font-bold text-blue-600 mb-4">PrEP</h3>
+                    <div class="space-y-4">
+                        <div>
+                            <p class="font-semibold">Quando usar?</p>
+                            <p class="text-gray-700"><strong>ANTES</strong> de uma possível exposição (uso contínuo).</p>
+                        </div>
+                        <div>
+                            <p class="font-semibold">Objetivo</p>
+                            <p class="text-gray-700">Prevenção programada para pessoas com alto risco de exposição.</p>
+                        </div>
+                        <div>
+                            <p class="font-semibold">Duração</p>
+                            <p class="text-gray-700">Uso contínuo (diário) enquanto houver risco elevado.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="p-6 bg-orange-50 border-t-2 md:border-t-0 md:border-l-2 border-dashed border-gray-300">
+                    <h3 class="text-2xl font-bold text-orange-600 mb-4">PEP</h3>
+                    <div class="space-y-4">
+                        <div>
+                            <p class="font-semibold">Quando usar?</p>
+                            <p class="text-gray-700"><strong>APÓS</strong> uma possível exposição (uso de emergência).</p>
+                        </div>
+                        <div>
+                            <p class="font-semibold">Objetivo</p>
+                            <p class="text-gray-700">Prevenção de urgência para bloquear a infecção após um evento de risco.</p>
+                        </div>
+                        <div>
+                            <p class="font-semibold">Duração</p>
+                            <p class="text-gray-700">Uso por 28 dias, iniciado em até 72 horas após a exposição.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="risks" class="mb-16 scroll-mt-20">
+            <h2 class="text-3xl font-bold text-center mb-8 text-gray-800">Principais Situações de Risco para Infecção</h2>
+             <p class="text-center max-w-3xl mx-auto text-lg text-gray-600 mb-8">
+                O HIV é transmitido principalmente através do contato com fluidos corporais de uma pessoa infectada. Conhecer as situações de risco é fundamental para a prevenção. A PEP é uma ferramenta para lidar com falhas na prevenção primária.
+            </p>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="card p-6 text-center">
+                    <div class="text-4xl mb-3">💔</div>
+                    <h4 class="font-bold text-lg mb-2">Sexo sem Proteção</h4>
+                    <p class="text-sm text-gray-600">Relações sexuais (anal, vaginal ou oral) sem o uso de preservativo com uma pessoa cujo status sorológico é desconhecido ou positivo.</p>
+                </div>
+                <div class="card p-6 text-center">
+                     <div class="text-4xl mb-3">💉</div>
+                    <h4 class="font-bold text-lg mb-2">Compartilhamento de Seringas</h4>
+                    <p class="text-sm text-gray-600">Uso de agulhas e seringas compartilhadas para injetar drogas, o que pode transmitir o vírus diretamente na corrente sanguínea.</p>
+                </div>
+                <div class="card p-6 text-center">
+                     <div class="text-4xl mb-3">👩‍⚕️</div>
+                    <h4 class="font-bold text-lg mb-2">Acidente Ocupacional</h4>
+                    <p class="text-sm text-gray-600">Profissionais de saúde que se acidentam com agulhas ou outros instrumentos contaminados com sangue ou fluidos corporais.</p>
+                </div>
+                <div class="card p-6 text-center">
+                    <div class="text-4xl mb-3">💥</div>
+                    <h4 class="font-bold text-lg mb-2">Violência Sexual</h4>
+                    <p class="text-sm text-gray-600">A violência sexual é uma situação de altíssimo risco para a transmissão do HIV e outras ISTs, indicando o uso imediato da PEP.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="effectiveness" class="scroll-mt-20">
+            <h2 class="text-3xl font-bold text-center mb-4 text-gray-800">Eficácia da Prevenção</h2>
+            <p class="text-center max-w-3xl mx-auto text-lg text-gray-600 mb-8">
+                Quando utilizados corretamente, os métodos de prevenção biomédica têm altíssimas taxas de sucesso na redução do risco de infecção pelo HIV. O gráfico abaixo ilustra a redução de risco em comparação com nenhuma intervenção.
+            </p>
+            <div class="card p-4 md:p-8">
+                <div class="chart-container">
+                    <canvas id="effectivenessChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+    </main>
+    
+    <footer class="bg-gray-800 text-white mt-16">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center">
+            <p class="text-sm">Este é um material informativo e não substitui a consulta médica.</p>
+            <p class="text-xs text-gray-400 mt-2">Sempre procure um profissional de saúde para avaliação e orientação individualizada. Informações baseadas em diretrizes do Ministério da Saúde do Brasil e da Organização Mundial da Saúde (OMS).</p>
+        </div>
+    </footer>
+
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            const navLinks = document.querySelectorAll('.nav-link');
+            const sections = document.querySelectorAll('main section');
+
+            const observerOptions = {
+                root: null,
+                rootMargin: '0px',
+                threshold: 0.4
+            };
+
+            const observer = new IntersectionObserver((entries, observer) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        const id = entry.target.getAttribute('id');
+                        navLinks.forEach(link => {
+                            link.classList.remove('active');
+                            if (link.getAttribute('href') === `#${id}`) {
+                                link.classList.add('active');
+                            }
+                        });
+                    }
+                });
+            }, observerOptions);
+
+            sections.forEach(section => {
+                observer.observe(section);
+            });
+            
+            navLinks.forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    document.querySelector(link.getAttribute('href')).scrollIntoView({
+                        behavior: 'smooth'
+                    });
+                });
+            });
+
+            const mobileNav = document.getElementById('mobile-nav');
+            mobileNav.addEventListener('change', (e) => {
+                const targetId = e.target.value;
+                document.querySelector(targetId).scrollIntoView({ behavior: 'smooth' });
+            });
+            
+            const ctx = document.getElementById('effectivenessChart').getContext('2d');
+            const effectivenessChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['PrEP (Uso Consistente)', 'PEP (Iniciada a Tempo)', 'Preservativo (Uso Correto)'],
+                    datasets: [{
+                        label: 'Redução do Risco de Infecção (%)',
+                        data: [99, 89, 98],
+                        backgroundColor: [
+                            'rgba(59, 130, 246, 0.7)',
+                            'rgba(249, 115, 22, 0.7)',
+                            'rgba(34, 197, 94, 0.7)',
+                        ],
+                        borderColor: [
+                            'rgba(59, 130, 246, 1)',
+                            'rgba(249, 115, 22, 1)',
+                            'rgba(34, 197, 94, 1)',
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                             ticks: {
+                                callback: function(value) {
+                                    return value + '%'
+                                }
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        title: {
+                            display: true,
+                            text: 'Eficácia Estimada dos Métodos de Prevenção ao HIV',
+                            font: {
+                                size: 16
+                            }
+                        },
+                        tooltip: {
+                             callbacks: {
+                                label: function(context) {
+                                    let label = context.dataset.label || '';
+                                    if (label) {
+                                        label += ': ';
+                                    }
+                                    if (context.parsed.y !== null) {
+                                        label += context.parsed.y + '%';
+                                    }
+                                    return label;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        });
+    </script>
+
+</body>
+</html>
